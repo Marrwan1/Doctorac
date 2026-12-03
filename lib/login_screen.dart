@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const HomePage()),
-        (_) => false,
+            (_) => false,
       );
     } on AuthException catch (e) {
       if (mounted) _snack(e.message);
@@ -86,6 +86,14 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SignUpScreen()),
+    );
+  }
+
+  // ===== إضافة: الدخول كزائر (من غير تسجيل) =====
+  void _guest() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomePage()),
+          (_) => false,
     );
   }
 
@@ -129,28 +137,28 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         child: _loading
             ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: Colors.white,
+          ),
+        )
             : const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'تسجيل الدخول',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                ],
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'تسجيل الدخول',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
               ),
+            ),
+            SizedBox(width: 8),
+            Icon(Icons.arrow_back, color: Colors.white, size: 20),
+          ],
+        ),
       ),
     );
   }
@@ -307,6 +315,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ],
+            ),
+            // ===== إضافة: زرار الدخول كزائر =====
+            SizedBox(height: gap * 0.6),
+            Center(
+              child: TextButton(
+                onPressed: _guest,
+                child: const Text(
+                  'الدخول كزائر',
+                  style: TextStyle(
+                    color: _grey,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
             ),
             SizedBox(height: gap),
           ],
