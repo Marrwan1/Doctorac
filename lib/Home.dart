@@ -754,7 +754,6 @@ class _HomePageState extends State<HomePage> {
     // عرض الكارت بيتناسب مع الشاشة وفيه جزء ظاهر من الكارت اللي بعده
     _centerCardW = (screenW * 0.9).clamp(320.0, 380.0);
     final imgSize = _centerCardW < 340 ? 84.0 : 100.0;
-
     return SizedBox(
       height: 156 + (_ts - 1) * 80,
       child: ListView.separated(
@@ -770,13 +769,11 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
   Widget _centerCard(CenterData d, double width, double imgSize) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: () => _go(CenterDetailsScreen(center: d)),
     child: _centerCardBody(d, width, imgSize),
   );
-
   Widget _centerCardBody(CenterData d, double width, double imgSize) {
     return Container(
       width: width,
@@ -890,7 +887,6 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
   // ---------------- Bottom nav ----------------
   Widget _bottomNav() {
     final items = [
@@ -946,15 +942,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-
 class _SnapScrollPhysics extends ScrollPhysics {
   final double itemExtent;
   const _SnapScrollPhysics({required this.itemExtent, super.parent});
-
   @override
   _SnapScrollPhysics applyTo(ScrollPhysics? ancestor) =>
       _SnapScrollPhysics(itemExtent: itemExtent, parent: buildParent(ancestor));
-
   double _target(ScrollMetrics position, Tolerance tolerance, double velocity) {
     double page = position.pixels / itemExtent;
     if (velocity < -tolerance.velocity) {
@@ -965,7 +958,6 @@ class _SnapScrollPhysics extends ScrollPhysics {
     final t = page.roundToDouble() * itemExtent;
     return t.clamp(position.minScrollExtent, position.maxScrollExtent);
   }
-
   @override
   Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
     if ((velocity <= 0.0 && position.pixels <= position.minScrollExtent) ||
@@ -980,18 +972,14 @@ class _SnapScrollPhysics extends ScrollPhysics {
     }
     return null;
   }
-
   @override
   bool get allowImplicitScrolling => false;
 }
-
 // ====================== صفحة تفاصيل المركز (مع GPS) ======================
 class CenterDetailsScreen extends StatelessWidget {
   final CenterData center;
   const CenterDetailsScreen({super.key, required this.center});
-
   LatLng get _point => LatLng(center.lat, center.lng);
-
   // يفتح جوجل ماب على نقطة المركز
   Future<void> _openGoogleMaps(BuildContext context) async {
     final uri = Uri.parse(
@@ -1007,7 +995,6 @@ class CenterDetailsScreen extends StatelessWidget {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -1063,13 +1050,11 @@ class CenterDetailsScreen extends StatelessWidget {
       ),
     ],
   );
-
   Widget _photo() => Container(
     decoration: cardDeco(r: 22),
     padding: const EdgeInsets.all(6),
     child: AppImage(center.photo, width: double.infinity, height: 200, radius: 18),
   );
-
   Widget _infoCard() => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(16),
@@ -1128,7 +1113,6 @@ class CenterDetailsScreen extends StatelessWidget {
       ],
     ),
   );
-
   Widget _infoRow(IconData icon, String text) => Row(
     children: [
       Icon(icon, color: C.primary, size: 18),
@@ -1138,7 +1122,6 @@ class CenterDetailsScreen extends StatelessWidget {
       ),
     ],
   );
-
   // ---------------- GPS ----------------
   Widget _gpsCard(BuildContext context) => Container(
     decoration: cardDeco(r: 20),
