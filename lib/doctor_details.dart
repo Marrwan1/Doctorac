@@ -4,8 +4,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 // ==========================================
-// DOCTOR MODEL
+// DOCTOR DATA MODEL
 // ==========================================
+/// Immutable model representing a doctor's profile, availability, and location.
 class Doctor {
   final String id;
   final String name;
@@ -50,10 +51,12 @@ class DoctorDetailsScreen extends StatefulWidget {
 }
 
 class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
+  // State variables for booking selection and expandable bio text
   int selectedDateIndex = 1;
-  int selectedTimeIndex = 1; // تم ضبط الاختيار الافتراضي بما يتناسب مع القائمة الجديدة
+  int selectedTimeIndex = 1; // Default selection adjusted to match the timeSlots list
   bool isAboutExpanded = false;
 
+  // Mock data for available dates (horizontal selector)
   final List<Map<String, String>> dates = [
     {'day': 'السبت', 'date': '26 أبريل'},
     {'day': 'الأحد', 'date': '27 أبريل'},
@@ -62,7 +65,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     {'day': 'الأربعاء', 'date': '30 أبريل'},
   ];
 
-  // تم تقليل عدد المواعيد إلى 4 فترات واضحة
+  // Simplified list of 4 distinct time slots during the day
   final List<String> timeSlots = [
     '10:30 ص',
     '01:00 م',
@@ -74,6 +77,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+
+      // Top navigation bar with back button and share action
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -92,10 +97,13 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined, color: Color(0xFF1E293B)),
-            onPressed: () {},
+            onPressed: () {
+              // TODO: Implement doctor profile sharing functionality
+            },
           ),
         ],
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
@@ -104,16 +112,16 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const SizedBox(height: 8),
 
             // ==========================================
-            // 1. DOCTOR PROFILE HEADER (الصورة والتفاصيل)
+            // 1. DOCTOR PROFILE HEADER (Avatar & Details)
             // ==========================================
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // الصورة مع الإطار السماوي المزدوج وعلامة التواجد
+                // Doctor avatar with dual light-blue halo and online status dot
                 _buildDoctorAvatarWithHalo(),
                 const SizedBox(width: 16),
 
-                // بيانات الطبيب والتقييم
+                // Doctor name, rating summary, title, and experience
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +136,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                       ),
                       const SizedBox(height: 6),
 
-                      // التقييم: الرقم أولاً ثم النجمة الصفراء ثم عدد التقييمات
+                      // Rating display: numeric score, star icon, and total review count
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -181,7 +189,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const SizedBox(height: 24),
 
             // ==========================================
-            // 2. FEATURE BADGES (تم حل الـ Overflow هنا)
+            // 2. FEATURE BADGES (Equal-width responsive row)
             // ==========================================
             Row(
               children: [
@@ -207,7 +215,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const SizedBox(height: 24),
 
             // ==========================================
-            // ABOUT DOCTOR
+            // 3. ABOUT DOCTOR (Expandable Bio)
             // ==========================================
             const Text(
               'نبذة عن الطبيب',
@@ -228,6 +236,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                 color: Color(0xFF64748B),
               ),
             ),
+            // Toggle button to expand or collapse the doctor's bio
             InkWell(
               onTap: () => setState(() => isAboutExpanded = !isAboutExpanded),
               child: Padding(
@@ -260,7 +269,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const Divider(height: 32, thickness: 0.8),
 
             // ==========================================
-            // SPECIALTIES
+            // 4. SPECIALTIES (Wrapped Tag Chips)
             // ==========================================
             const Text(
               'التخصصات',
@@ -281,7 +290,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const Divider(height: 32, thickness: 0.8),
 
             // ==========================================
-            // ADDRESS & REAL MAP
+            // 5. ADDRESS & INTERACTIVE MAP
             // ==========================================
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -322,7 +331,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const SizedBox(height: 24),
 
             // ==========================================
-            // AVAILABLE DAYS
+            // 6. AVAILABLE DAYS SELECTOR
             // ==========================================
             const Text(
               'الأيام المتاحة',
@@ -389,7 +398,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             const SizedBox(height: 24),
 
             // ==========================================
-            // TIME SLOTS DURING DAY
+            // 7. TIME SLOTS SELECTOR
             // ==========================================
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -402,6 +411,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                     color: Color(0xFF1E293B),
                   ),
                 ),
+                // Displays the currently selected date alongside the time slots header
                 Text(
                   '${dates[selectedDateIndex]['day']} (${dates[selectedDateIndex]['date']})',
                   style: const TextStyle(
@@ -464,10 +474,15 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               }),
             ),
 
+            // Bottom spacer to prevent scrollable content from being obscured by the sticky CTA button
             const SizedBox(height: 110),
           ],
         ),
       ),
+
+      // ==========================================
+      // STICKY BOTTOM BOOKING CTA
+      // ==========================================
       bottomSheet: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -514,12 +529,13 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
   }
 
   // ==========================================
-  // WIDGET: DOCTOR AVATAR WITH HALO & DOT
+  // HELPER WIDGET: DOCTOR AVATAR WITH HALO & ONLINE DOT
   // ==========================================
   Widget _buildDoctorAvatarWithHalo() {
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        // Outer light-blue halo ring
         Container(
           width: 108,
           height: 108,
@@ -531,6 +547,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               width: 2.2,
             ),
           ),
+          // Inner white spacing ring around the avatar image
           child: Container(
             padding: const EdgeInsets.all(2),
             decoration: const BoxDecoration(
@@ -545,6 +562,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             ),
           ),
         ),
+        // Green online/availability indicator badge
         Positioned(
           bottom: 4,
           left: 6,
@@ -563,8 +581,9 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
   }
 
   // ==========================================
-  // WIDGET: MODERN FEATURE BADGE (تم حل الـ Overflow)
+  // HELPER WIDGET: MODERN FEATURE BADGE
   // ==========================================
+  /// Builds an equal-width feature card; uses [Expanded] and ellipsis to prevent horizontal overflow.
   Widget _buildModernFeatureBadge({
     String? svgPath,
     IconData? iconData,
@@ -583,6 +602,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Constrains text width within the badge to prevent RenderFlex overflow
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -612,6 +632,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               ),
             ),
             const SizedBox(width: 4),
+            // Renders either an SVG asset or a standard Material icon
             if (svgPath != null)
               SvgPicture.asset(
                 svgPath,
@@ -631,7 +652,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
   }
 
   // ==========================================
-  // WIDGET: REAL MAP
+  // HELPER WIDGET: INTERACTIVE OPENSTREETMAP CARD
   // ==========================================
   Widget _buildRealMapWidget() {
     return Container(
@@ -649,16 +670,19 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               options: MapOptions(
                 initialCenter: widget.doctor.coordinates,
                 initialZoom: 14.5,
+                // Restrict interactions to drag and pinch-zoom (disables map rotation)
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
                 ),
               ),
               children: [
+                // OpenStreetMap tile provider
                 TileLayer(
                   urlTemplate:
                       'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.doctorac.app',
                 ),
+                // Custom marker pin indicating the doctor's clinic/zone location
                 MarkerLayer(
                   markers: [
                     Marker(
@@ -698,6 +722,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               ],
             ),
           ),
+          // Footer banner clarifying home visit coverage in this area
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             color: const Color(0xFFF8FAFC),
@@ -729,6 +754,10 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     );
   }
 
+  // ==========================================
+  // BOOKING CONFIRMATION DIALOG
+  // ==========================================
+  /// Displays a summary dialog of the chosen date, time, and fee before finalizing.
   void _confirmBooking(BuildContext context) {
     final selectedDay = dates[selectedDateIndex]['day'];
     final selectedDate = dates[selectedDateIndex]['date'];
@@ -737,6 +766,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     showDialog(
       context: context,
       builder: (context) {
+        // Enforce RTL text direction for Arabic dialog content
         return Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
@@ -791,7 +821,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
               ),
               ElevatedButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  Navigator.pop(context); // Close confirmation dialog
+                  // Show booking confirmation feedback via SnackBar
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
@@ -816,6 +847,9 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     );
   }
 
+  // ==========================================
+  // HELPER WIDGET: SPECIALTY TAG CHIP
+  // ==========================================
   Widget _buildTagChip(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
