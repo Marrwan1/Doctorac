@@ -3,10 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'doctor_details.dart';
 
+// Entry point of the Flutter application
 void main() {
   runApp(const DoctorHomeCareApp());
 }
 
+// ==========================================
+// ROOT APPLICATION WIDGET
+// ==========================================
 class DoctorHomeCareApp extends StatelessWidget {
   const DoctorHomeCareApp({super.key});
 
@@ -15,6 +19,7 @@ class DoctorHomeCareApp extends StatelessWidget {
     return MaterialApp(
       title: 'Doctorac',
       debugShowCheckedModeBanner: false,
+      // Global app theme using 'Cairo' font and blue primary color palette
       theme: ThemeData(
         fontFamily: 'Cairo',
         primaryColor: const Color(0xFF1565C0),
@@ -24,6 +29,7 @@ class DoctorHomeCareApp extends StatelessWidget {
           primary: const Color(0xFF1565C0),
         ),
       ),
+      // Force Right-to-Left (RTL) layout direction for Arabic UI
       home: const Directionality(
         textDirection: TextDirection.rtl,
         child: DoctorHomeCareScreen(),
@@ -35,6 +41,7 @@ class DoctorHomeCareApp extends StatelessWidget {
 // ==========================================
 // MOCK DOCTORS DATA
 // ==========================================
+// Static list of sample doctors used for displaying, filtering, and map coordinates
 final List<Doctor> allMockDoctors = [
   const Doctor(
     id: '1',
@@ -129,13 +136,16 @@ class DoctorHomeCareScreen extends StatefulWidget {
 }
 
 class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
+  // Controller for the search input field
   final TextEditingController _searchController = TextEditingController();
 
+  // Active filter and display state variables
   String selectedSpecialty = 'الكل';
   String selectedArea = 'الكل';
   String selectedPriceSort = 'الافتراضي';
-  bool showAll = false;
+  bool showAll = false; // Controls whether to show top 3 doctors or all results
 
+  // Available options for specialty filter bottom sheet
   final List<String> specialtiesList = [
     'الكل',
     'باطنة عامة',
@@ -145,6 +155,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     'قلب وأوعية دموية',
   ];
 
+  // Available options for location/area filter bottom sheet
   final List<String> areasList = [
     'الكل',
     'الزمالك',
@@ -154,6 +165,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     'الدقي',
   ];
 
+  // Available options for price sorting and range filtering
   final List<String> priceOptions = [
     'الافتراضي',
     'الأقل سعراً',
@@ -162,9 +174,12 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     'أكثر من 600 ج.م',
   ];
 
+  // Dynamically computes the filtered & sorted list of doctors based on current state
   List<Doctor> get filteredDoctors {
+    // Create a mutable copy so sorting doesn't mutate allMockDoctors
     List<Doctor> list = List.from(allMockDoctors);
 
+    // 1. Filter by search query (matches name, title, location, or specialty)
     final query = _searchController.text.trim().toLowerCase();
     if (query.isNotEmpty) {
       list = list.where((doc) {
@@ -175,14 +190,17 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
       }).toList();
     }
 
+    // 2. Filter by selected medical specialty
     if (selectedSpecialty != 'الكل') {
       list = list.where((doc) => doc.specialty == selectedSpecialty).toList();
     }
 
+    // 3. Filter by selected location/area
     if (selectedArea != 'الكل') {
       list = list.where((doc) => doc.location == selectedArea).toList();
     }
 
+    // 4. Sort or filter by price option
     if (selectedPriceSort == 'الأقل سعراً') {
       list.sort((a, b) => a.price.compareTo(b.price));
     } else if (selectedPriceSort == 'الأعلى سعراً') {
@@ -196,6 +214,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     return list;
   }
 
+  // Resets search text and all active filters back to default values
   void _clearFilters() {
     setState(() {
       _searchController.clear();
@@ -207,12 +226,14 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
 
   @override
   void dispose() {
+    // Dispose text controller to prevent memory leaks
     _searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Limit displayed doctors to 3 unless "Show All" is toggled on
     final doctorsToDisplay =
         showAll ? filteredDoctors : filteredDoctors.take(3).toList();
 
@@ -223,7 +244,9 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar
+              // ==========================================
+              // TOP NAVIGATION BAR & SCREEN TITLE
+              // ==========================================
               Row(
                 children: [
                   IconButton(
@@ -265,11 +288,15 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Enhanced Hero Banner
+              // ==========================================
+              // PROMOTIONAL HERO BANNER
+              // ==========================================
               _buildServiceBanner(),
               const SizedBox(height: 16),
 
-              // Search Bar
+              // ==========================================
+              // SEARCH BAR
+              // ==========================================
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -292,6 +319,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                     Expanded(
                       child: TextField(
                         controller: _searchController,
+                        // Trigger UI rebuild on every keystroke for instant search
                         onChanged: (_) => setState(() {}),
                         decoration: const InputDecoration(
                           hintText: 'ابحث عن دكتور أو تخصص أو منطقة ...',
@@ -303,6 +331,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                         ),
                       ),
                     ),
+                    // Show clear button only when search input is not empty
                     if (_searchController.text.isNotEmpty)
                       IconButton(
                         icon: const Icon(
@@ -320,11 +349,14 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Filter Chips Row
+              // ==========================================
+              // HORIZONTAL FILTER CHIPS ROW
+              // ==========================================
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
+                    // Price sort/filter pill
                     _buildFilterPill(
                       label: selectedPriceSort == 'الافتراضي'
                           ? 'السعر'
@@ -340,6 +372,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    // Area/location filter pill
                     _buildFilterPill(
                       label: selectedArea == 'الكل' ? 'المنطقة' : selectedArea,
                       isActive: selectedArea != 'الكل',
@@ -353,6 +386,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    // Specialty filter pill
                     _buildFilterPill(
                       label: selectedSpecialty == 'الكل'
                           ? 'التخصص'
@@ -368,6 +402,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    // General filter actions button (reset filters / show all)
                     _buildFilterPill(
                       label: 'تصفية',
                       svgIconPath:
@@ -382,7 +417,9 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Section Header with Show All toggle
+              // ==========================================
+              // SECTION HEADER & "SHOW ALL" TOGGLE
+              // ==========================================
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -426,8 +463,11 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
               const SizedBox(height: 8),
 
-              // Doctor List
+              // ==========================================
+              // DOCTORS LIST OR EMPTY STATE
+              // ==========================================
               if (doctorsToDisplay.isEmpty)
+                // Empty state displayed when no doctors match the active filters
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 40),
@@ -451,6 +491,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                   ),
                 )
               else
+                // Non-scrollable ListView inside SingleChildScrollView
                 ListView.separated(
                   itemCount: doctorsToDisplay.length,
                   shrinkWrap: true,
@@ -462,7 +503,9 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
 
               const SizedBox(height: 16),
 
-              // Ministry Certified Notice
+              // ==========================================
+              // MINISTRY CERTIFIED TRUST NOTICE
+              // ==========================================
               Container(
                 padding: const EdgeInsets.symmetric(
                   vertical: 12,
@@ -504,6 +547,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Builds the gradient hero banner with decorative circles, faded doctor image, and feature bullets
   Widget _buildServiceBanner() {
     return Container(
       width: double.infinity,
@@ -530,6 +574,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // Top-right subtle decorative circle
           Positioned(
             top: -30,
             right: -30,
@@ -542,6 +587,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
             ),
           ),
+          // Bottom-left subtle decorative circle
           Positioned(
             bottom: -40,
             left: 100,
@@ -554,6 +600,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
             ),
           ),
+          // Doctor image masked with a horizontal fade gradient into the banner background
           Positioned(
             left: 0,
             top: 0,
@@ -576,6 +623,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               child: Image.asset(
                 'assets/doctor-home-care-screen/images/home_doctor_visit_01.jpeg',
                 fit: BoxFit.cover,
+                // Fallback image in case primary asset fails to load
                 errorBuilder: (_, __, ___) => Image.asset(
                   'assets/doctor-home-care-screen/images/home_doctor_visit.png',
                   fit: BoxFit.cover,
@@ -583,6 +631,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ),
             ),
           ),
+          // Banner badge and feature bullet points on the right side
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 18.0,
@@ -592,6 +641,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Frosted pill badge
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -659,6 +709,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Helper widget to render each feature bullet row inside the service banner
   Widget _buildProBannerBullet(String title, String svgPath) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -689,6 +740,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Reusable filter pill widget with active highlight styling and optional icons
   Widget _buildFilterPill({
     required String label,
     String? svgIconPath,
@@ -748,6 +800,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Reusable modal bottom sheet for selecting price, area, or specialty options
   void _openSelectionSheet({
     required String title,
     required List<String> options,
@@ -776,6 +829,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Bottom sheet drag handle indicator
                 Container(
                   width: 40,
                   height: 4,
@@ -840,6 +894,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Opens quick filter management options (reset all filters / show all doctors)
   void _showFilterOptionsDialog() {
     showModalBottomSheet(
       context: context,
@@ -890,7 +945,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
   }
 
   // ====================================================================
-  // كارت الطبيب بعد تطبيق التعديلات الثلاثة المطلوبة
+  // DOCTOR CARD WIDGET
   // ====================================================================
   Widget _buildDoctorCard(BuildContext context, Doctor doctor) {
     return InkWell(
@@ -915,7 +970,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. الدائرة الخضراء مصمتة بالكامل وممتلئة مع إطار أبيض
+                // Doctor avatar with solid green availability dot and white border
                 Stack(
                   children: [
                     CircleAvatar(
@@ -930,15 +985,16 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                         width: 14,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF22C55E), // أخضر ممتلئ بالكامل
+                          color: const Color(0xFF22C55E), // Solid green dot
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2), // إطار أبيض
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(width: 12),
+                // Doctor info: name, rating, specialty title, and years of experience
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,7 +1009,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       ),
                       const SizedBox(height: 4),
 
-                      // 2. الترتيب: الرقم أولاً ثم النجمة الصفراء الممتلئة ثم عدد التقييمات
+                      // Rating display order: score -> filled yellow star -> reviews count
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -968,7 +1024,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                           const SizedBox(width: 3),
                           const Icon(
                             Icons.star_rounded,
-                            color: Color(0xFFFFB800), // نجمة صفراء ممتلئة بالكامل
+                            color: Color(0xFFFFB800),
                             size: 18,
                           ),
                           const SizedBox(width: 6),
@@ -1004,6 +1060,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               ],
             ),
             const Divider(height: 24, thickness: 0.8, color: Color(0xFFF1F5F9)),
+            // Card footer: booking CTA button, consultation price, and location
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1086,6 +1143,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     );
   }
 
+  // Navigates to the DoctorDetailsScreen while preserving RTL layout direction
   void _navigateToDetails(BuildContext context, Doctor doctor) {
     Navigator.push(
       context,
